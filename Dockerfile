@@ -5,6 +5,11 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Playwright needs its browser binary + OS-level libraries installed
+# separately from the pip package. --with-deps pulls in the apt packages
+# Chromium needs (fonts, libnss, etc.) on top of the browser itself.
+RUN playwright install --with-deps chromium
+
 COPY app ./app
 COPY data ./data
 COPY scraper.py .
@@ -18,3 +23,4 @@ RUN if [ "$RUN_SCRAPE" = "1" ]; then python scraper.py; fi
 
 EXPOSE 8000
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+

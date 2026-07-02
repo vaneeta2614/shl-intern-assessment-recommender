@@ -5,26 +5,30 @@ and writes data/catalog.json.
 Usage:
     python scraper.py
 
-The catalog page is paginated 12 rows at a time:
-    https://www.shl.com/products/product-catalog/?start=0&type=1
-    https://www.shl.com/products/product-catalog/?start=12&type=1
-    ...
-We walk pages until an empty table is returned, then visit each individual
-product page to pull its description and attribute table (remote testing,
-adaptive/IRT, job levels, languages) so the agent has real text to retrieve
-over instead of just a name.
+IMPORTANT: the catalog listing at shl.com/products/product-catalog/ is a
+JavaScript-rendered page — the table of assessments is populated client-side
+and is NOT present in the raw HTML a plain `requests.get()` returns (this bit
+me during initial testing: a requests-only version silently wrote 0 items).
+We use Playwright (headless Chromium) to actually render the page before
+parsing, which is why `playwright` is in requirements.txt and the Dockerfile
+runs `playwright install --with-deps chromium`.
+
+Pagination: 12 rows per page via ?start=N&type=1 (type=1 = Individual Test
+Solutions; type=2 = Pre-packaged Job Solutions, out of scope per the
+assignment). We walk pages until one has no new product links.
 """
 import json
 import re
 import time
 from pathlib import Path
 
-import requests
 from bs4 import BeautifulSoup
+from playwright.sync_api import sync_playwright
 
 BASE = "https://www.shl.com"
 LIST_URL = BASE + "/products/product-catalog/"
 OUT_PATH = Path(__file__).parent / "data" / "catalog.json"
+PRODUCT_PATH_MARKER = "/products/product-catalog/view/"
 
 TEST_TYPE_MAP = {
     "A": "Ability & Aptitude",
@@ -37,72 +41,61 @@ TEST_TYPE_MAP = {
     "S": "Simulations",
 }
 
-HEADERS = {
-    "User-Agent": "Mozilla/5.0 (compatible; SHLAssessmentBot/1.0; +https://example.com)"
-}
 
-
-def fetch(url: str, retries: int = 3) -> str:
+def render_page(page, url: str, retries: int = 3) -> str:
     last_err = None
     for _ in range(retries):
         try:
-            resp = requests.get(url, headers=HEADERS, timeout=20)
-            resp.raise_for_status()
-            return resp.text
+            page.goto(url, wait_until="networkidle", timeout=30000)
+            # Give the SPA's data fetch + render a little extra room even after
+            # networkidle, since some catalog rows can populate a beat later.
+            page.wait_for_timeout(800)
+            return page.content()
         except Exception as e:  # noqa: BLE001
             last_err = e
             time.sleep(1.5)
-    raise RuntimeError(f"Failed to fetch {url}: {last_err}")
+    raise RuntimeError(f"Failed to render {url}: {last_err}")
 
 
 def parse_listing_page(html: str):
-    """Return list of {name, url, test_types} for the Individual Test
-    Solutions table on a single listing page. Returns [] if the table is
-    absent (i.e. we've paginated past the end)."""
+    """Return [{name, url, test_type}] for every product link on a listing
+    page. Deliberately NOT anchored to exact header text like "Individual
+    Test Solutions" (brittle against copy/layout changes) — instead we take
+    any link that points at a product detail page, which is robust as long
+    as the URL scheme stays the same."""
     soup = BeautifulSoup(html, "html.parser")
     rows_out = []
+    seen = set()
 
-    # Find the heading cell that says "Individual Test Solutions" and then
-    # walk its enclosing table.
-    header_cell = None
-    for th in soup.find_all(["th", "td"]):
-        if th.get_text(strip=True) == "Individual Test Solutions":
-            header_cell = th
-            break
-    if header_cell is None:
-        return rows_out
-
-    table = header_cell.find_parent("table")
-    if table is None:
-        return rows_out
-
-    for tr in table.find_all("tr"):
-        link = tr.find("a", href=True)
-        if not link:
+    for a in soup.find_all("a", href=True):
+        href = a["href"]
+        if PRODUCT_PATH_MARKER not in href:
             continue
-        name = link.get_text(strip=True)
-        href = link["href"]
         if not href.startswith("http"):
             href = BASE + href
-        cells = tr.find_all("td")
+        if href in seen:
+            continue
+        name = a.get_text(strip=True)
+        if not name:
+            continue
+        seen.add(href)
+
         test_type_letters = []
-        if cells:
-            last_cell_text = cells[-1].get_text(" ", strip=True)
-            test_type_letters = [c for c in last_cell_text.split() if c in TEST_TYPE_MAP]
+        tr = a.find_parent("tr")
+        if tr:
+            cells = tr.find_all("td")
+            if cells:
+                last_cell_text = cells[-1].get_text(" ", strip=True)
+                test_type_letters = [c for c in last_cell_text.split() if c in TEST_TYPE_MAP]
+
         rows_out.append({"name": name, "url": href, "test_type": test_type_letters})
     return rows_out
 
 
 def parse_detail_page(html: str) -> dict:
-    """Pull description + job levels + languages + remote/adaptive flags
-    from an individual product page. Best-effort: falls back to empty
-    strings if the layout doesn't match, since the listing data alone is
-    already enough to run the agent."""
     soup = BeautifulSoup(html, "html.parser")
     out = {"description": "", "job_levels": "", "languages": "", "duration": ""}
 
-    # Description is typically the first substantial paragraph in the main
-    # content area.
     main = soup.find("main") or soup
     paras = [p.get_text(" ", strip=True) for p in main.find_all("p")]
     paras = [p for p in paras if len(p) > 40]
@@ -122,38 +115,49 @@ def parse_detail_page(html: str) -> dict:
     return out
 
 
-def scrape(max_pages: int = 60, fetch_details: bool = True, sleep: float = 0.4):
+def scrape(max_pages: int = 60, fetch_details: bool = True, sleep: float = 0.3):
     all_items = []
     seen_urls = set()
-    start = 0
-    page = 0
-    while page < max_pages:
-        url = f"{LIST_URL}?start={start}&type=1"
-        html = fetch(url)
-        items = parse_listing_page(html)
-        if not items:
-            break
-        new_items = [i for i in items if i["url"] not in seen_urls]
-        if not new_items:
-            break
-        for i in new_items:
-            seen_urls.add(i["url"])
-        all_items.extend(new_items)
-        print(f"page start={start}: +{len(new_items)} items (total {len(all_items)})")
-        start += 12
-        page += 1
-        time.sleep(sleep)
 
-    if fetch_details:
-        for idx, item in enumerate(all_items):
-            try:
-                html = fetch(item["url"])
-                item.update(parse_detail_page(html))
-            except Exception as e:  # noqa: BLE001
-                print(f"  detail fetch failed for {item['url']}: {e}")
-            if idx % 20 == 0:
-                print(f"  detail {idx+1}/{len(all_items)}")
+    with sync_playwright() as p:
+        browser = p.chromium.launch(headless=True)
+        page = browser.new_page(user_agent="Mozilla/5.0 (compatible; SHLAssessmentBot/1.0)")
+
+        start = 0
+        page_num = 0
+        while page_num < max_pages:
+            url = f"{LIST_URL}?start={start}&type=1"
+            html = render_page(page, url)
+            items = parse_listing_page(html)
+            new_items = [i for i in items if i["url"] not in seen_urls]
+            if not new_items:
+                # Either an empty/last page, or a rendering hiccup — try once
+                # more before concluding we've reached the end.
+                html = render_page(page, url)
+                items = parse_listing_page(html)
+                new_items = [i for i in items if i["url"] not in seen_urls]
+                if not new_items:
+                    break
+            for i in new_items:
+                seen_urls.add(i["url"])
+            all_items.extend(new_items)
+            print(f"page start={start}: +{len(new_items)} items (total {len(all_items)})")
+            start += 12
+            page_num += 1
             time.sleep(sleep)
+
+        if fetch_details:
+            for idx, item in enumerate(all_items):
+                try:
+                    html = render_page(page, item["url"])
+                    item.update(parse_detail_page(html))
+                except Exception as e:  # noqa: BLE001
+                    print(f"  detail fetch failed for {item['url']}: {e}")
+                if idx % 20 == 0:
+                    print(f"  detail {idx+1}/{len(all_items)}")
+                time.sleep(sleep)
+
+        browser.close()
 
     for item in all_items:
         item["test_type_names"] = [TEST_TYPE_MAP.get(t, t) for t in item["test_type"]]
@@ -166,3 +170,4 @@ def scrape(max_pages: int = 60, fetch_details: bool = True, sleep: float = 0.4):
 
 if __name__ == "__main__":
     scrape()
+

@@ -13,7 +13,7 @@ COPY scraper.py .
 # at build/deploy time the app falls back to data/catalog_seed.json automatically.
 # Run the scraper at build time to bake in the full live catalog:
 #   docker build --build-arg RUN_SCRAPE=1 ...
-ARG RUN_SCRAPE=0
+ARG RUN_SCRAPE=1
 RUN if [ "$RUN_SCRAPE" = "1" ]; then python scraper.py; fi
 
 EXPOSE 8000

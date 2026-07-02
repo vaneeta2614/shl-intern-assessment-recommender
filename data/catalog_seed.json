@@ -1,0 +1,122 @@
+[
+  {
+    "name": ".NET Framework 4.5",
+    "url": "https://www.shl.com/products/product-catalog/view/net-framework-4-5/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures knowledge of the .NET Framework 4.5, including base class library, LINQ, and core language features.",
+    "job_levels": "Mid-Professional, Professional Individual Contributor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Java 8 (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/java-8-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures knowledge of core Java 8 syntax, OOP concepts, collections, exception handling, and streams/lambdas.",
+    "job_levels": "Mid-Professional, Professional Individual Contributor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "SQL (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/sql-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures the knowledge of SQL queries, data manipulation and transaction processing.",
+    "job_levels": "Mid-Professional, Professional Individual Contributor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Spring (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/spring-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures the knowledge of Spring core, AOP, IOC container and transactions.",
+    "job_levels": "Mid-Professional, Professional Individual Contributor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Occupational Personality Questionnaire (OPQ32r)",
+    "url": "https://www.shl.com/products/product-catalog/view/opq32r/",
+    "test_type": ["P"],
+    "test_type_names": ["Personality & Behavior"],
+    "description": "Assesses 32 dimensions of workplace personality across relationships with people, thinking style, and feelings/emotions, widely used for hiring at all levels including stakeholder-facing and leadership roles.",
+    "job_levels": "Graduate, Manager, Mid-Professional, Professional Individual Contributor, Supervisor, Director",
+    "languages": "English International, and 30+ languages",
+    "duration": "25-35 minutes"
+  },
+  {
+    "name": "Verify Interactive - General Ability (Verify G+)",
+    "url": "https://www.shl.com/products/product-catalog/view/verify-g-plus/",
+    "test_type": ["A"],
+    "test_type_names": ["Ability & Aptitude"],
+    "description": "Cognitive ability test combining numerical, deductive, and inductive reasoning into one short adaptive assessment used to measure how well candidates work with information and solve problems.",
+    "job_levels": "Graduate, Mid-Professional, Professional Individual Contributor, Manager",
+    "languages": "English International, and 40+ languages",
+    "duration": "36 minutes"
+  },
+  {
+    "name": "Situational Judgement Test (SJT) - Business",
+    "url": "https://www.shl.com/products/product-catalog/view/situational-judgement-test-business/",
+    "test_type": ["B"],
+    "test_type_names": ["Biodata & Situational Judgement"],
+    "description": "Presents realistic workplace scenarios and asks candidates to judge the most and least effective responses, measuring judgment relevant to stakeholder management and teamwork.",
+    "job_levels": "Mid-Professional, Professional Individual Contributor, Supervisor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Human Resources (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/human-resources-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures knowledge and understanding of basic HR concepts like planning, training and development, performance appraisal, and compensation management.",
+    "job_levels": "Graduate, Manager, Mid-Professional, Professional Individual Contributor, Supervisor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Marketing (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/marketing-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures conceptual knowledge of marketing principles, market research, consumer behavior, and brand management.",
+    "job_levels": "Graduate, Manager, Mid-Professional, Professional Individual Contributor, Supervisor",
+    "languages": "English International",
+    "duration": "20 minutes"
+  },
+  {
+    "name": "Accounts Payable (New)",
+    "url": "https://www.shl.com/products/product-catalog/view/accounts-payable-new/",
+    "test_type": ["K"],
+    "test_type_names": ["Knowledge & Skills"],
+    "description": "Multi-choice test that measures knowledge of accounts payable processes including invoice processing, reconciliation, and vendor management.",
+    "job_levels": "Entry-Level, Professional Individual Contributor",
+    "languages": "English International",
+    "duration": "15 minutes"
+  },
+  {
+    "name": "Motivational Questionnaire (MQ)",
+    "url": "https://www.shl.com/products/product-catalog/view/motivational-questionnaire-mq/",
+    "test_type": ["P"],
+    "test_type_names": ["Personality & Behavior"],
+    "description": "Measures what energizes and motivates a person at work across 18 dimensions, useful for engagement and development conversations rather than pass/fail hiring decisions.",
+    "job_levels": "Manager, Mid-Professional, Professional Individual Contributor, Director",
+    "languages": "English International",
+    "duration": "25 minutes"
+  },
+  {
+    "name": "360° Multi-Rater Feedback System (MFS)",
+    "url": "https://www.shl.com/products/product-catalog/view/360-multi-rater-feedback-system-mfs/",
+    "test_type": ["D", "P"],
+    "test_type_names": ["Development & 360", "Personality & Behavior"],
+    "description": "Multi-rater feedback tool gathering input from managers, peers, and direct reports for leadership development, not typically used for initial hiring screens.",
+    "job_levels": "Manager, Director, Executive",
+    "languages": "English International",
+    "duration": "15-20 minutes per rater"
+  }
+]
